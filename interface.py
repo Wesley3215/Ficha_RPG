@@ -52,8 +52,8 @@ def criar_personagem():
 
 
     personagem = criar_ficha(dados)
+    personagem["inventario"].append(item)
     personagens.append(personagem)
-    
     atualizar_lista_personagens()
     mostra_personagem(personagem)
     print(personagem)
@@ -70,6 +70,35 @@ def criar_personagem():
     carisma_personagem.delete(0,"end")
     forcaVontade_personagem.delete(0,"end")
     constituicao_personagem.delete(0,"end")
+
+def adicionar_item(nome_item, quantidade_item, raridade_item, descricao_item, imagem_item, painel_inventario):
+    if personagem_selecionado is None:
+        print("nenhum personagem selecionado")
+        return
+    else:
+        try:
+            quantidade =int(quantidade_item.get())
+        except ValueError:
+            print("apenas Numeros aceitaveis")    
+            return   
+
+    if quantidade <=0:
+        print("A quantidade deve ser maior que zero!")
+        return
+ 
+    item={
+        "nome": nome_item.get(),
+        "raridade": raridade_item.get(),
+        "quantidade": quantidade,
+        "descricao": descricao_item.get(),
+        "imagem" : imagem_item.get()
+    }
+        
+
+
+    personagem_selecionado["inventario"].append(item)
+    atualizar_inventario(painel_inventario)
+    print(personagem_selecionado["inventario"])
 
 def atualizar_lista_personagens():
     for componente in lista_botoes.winfo_children():
@@ -95,7 +124,8 @@ def atualizar_lista_personagens():
 
 def mostra_personagem(personagem):
     titulo_ficha.configure(text=personagem["nome"])
-
+    global personagem_selecionado
+    personagem_selecionado = personagem
     formulario.pack_forget()
     print(personagem)
 
@@ -128,7 +158,103 @@ def recolher_lista_personagem():
 def mostrar_lista_personagem():
     lista_personagem.pack(side="left", fill="y", before=conteudo)
     
+def abrir_inventario():
+    nova_janela=ctk.CTkToplevel(janela)
+    nova_janela.title("Inventario - Grimorio")
+    nova_janela.geometry("600x700")
 
+    titulo_inventario = ctk.CTkLabel(
+        nova_janela,
+        text="Inventario",
+        font=("Georgia", 24, "bold"),
+        text_color=  "#D6B477"
+    )
+    titulo_inventario.pack(pady=20)
+
+    novo_inventario=ctk.CTkScrollableFrame(
+        nova_janela,
+        width=540,
+        height=550,
+        fg_color="#202024"
+    )
+    novo_inventario.pack(pady=10)
+
+    adicionar_item_bnt=ctk.CTkButton(
+    nova_janela,
+    text="+ Adicionar item",
+    width=180,
+    height=40,
+    fg_color="#49302F",
+    hover_color="#69413D",
+    text_color="#F5E9DC",
+    font=("Georgia", 14),
+
+    command=lambda: abrir_formulario_item(nova_janela,novo_inventario)
+)
+    adicionar_item_bnt.pack(pady=10)
+
+    atualizar_inventario(novo_inventario)
+
+def abrir_formulario_item(nova_janela,painel_inventario):
+
+    cadastro_janela=ctk.CTkToplevel(nova_janela)
+    cadastro_janela.title("Cadastro de itens")
+    cadastro_janela.geometry("600x700")
+
+    nome_item = criar_campo (
+    cadastro_janela, "nome", "Digite o nome do item",0
+    )
+    quantidade_item = criar_campo(
+        cadastro_janela, "quantidade" , "Digite a quantidade do item",1
+    )
+    raridade_item = criar_campo( 
+        cadastro_janela, "raridade", "Digite a raridade do item",2
+    )
+    descricao_item = criar_campo(
+        cadastro_janela, "descricao", "Digite descrição do item",3
+    )
+    imagem_item = criar_campo(
+        cadastro_janela,"imagem", "Adicionar imagem",4
+    )
+    salvar_item_btn=ctk.CTkButton(
+        cadastro_janela,
+        text="Salvar item",
+        width=180,
+        height=40,
+        command=lambda: adicionar_item(nome_item, quantidade_item, raridade_item, descricao_item, imagem_item, painel_inventario)
+    )
+
+    salvar_item_btn.grid(
+    row=5, # Linha onde o botão será posicionado
+    column=0, # Coluna inicial do botão
+    columnspan=2, # Ocupa duas colunas
+    pady=10  # Espaçamento vertical (acima e abaixo)
+    #padx Espaçamento horizontal 
+    )
+
+def atualizar_inventario(painel_inventario):
+
+    for componente in painel_inventario.winfo_children():
+        componente.destroy()
+
+    for numero, item in enumerate(personagem_selecionado["inventario"],start=1):
+        nome=item["nome"]
+        quantidade=item["quantidade"]
+
+        nome_item_atual=ctk.CTkLabel(
+            painel_inventario,
+            text=f"{numero}-{nome} - {quantidade}",
+            font=("Georgia", 18,"bold"),
+            text_color="#D6B477"
+
+        )
+        nome_item_atual.pack(pady=5)
+
+def alterar_quantidade(item, nova_quantidade):
+    operacao={"+","-"},
+    if operacao={"+"}:
+
+    
 #Criar janela principal
 janela=ctk.CTk()
 
@@ -313,8 +439,6 @@ constituicao_personagem = criar_campo(
     formulario, "Constituição:", "Digite a constituição...", 12
 )
 
-
-
 botao_criar=ctk.CTkButton(
     formulario,
     text="Criar Personagem",
@@ -378,5 +502,33 @@ print(inventario)
 
 for item in inventario:
         print(f"{item['nome']} - {item['quantidade']}")
+
+
+inventario_bnt=ctk.CTkButton(
+    janela,
+    text="Inventario",
+    width=180,
+    height=40,
+    fg_color="#49302F",
+    hover_color="#69413D",
+    text_color="#F5E9DC",
+    font=("Georgia", 14),
+    command=abrir_inventario
+)
+inventario_bnt.pack(pady=10)
+
+
+#nomeItem=nome_item.get()
+#print(nomeItem)
+#quantidadeItem=quantidade_item.get()
+#print(quantidadeItem)
+#raridadeItem=raridade_item.get()
+#print(raridadeItem)
+#descricaoItem=descricao_item.get()
+#print(descricaoItem)
+#imagemItem = imagem_item.get()
+#print(imagemItem)
+
+
 #mantem a janela aberta
 janela.mainloop()
